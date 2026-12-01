@@ -1,27 +1,32 @@
 #!/usr/bin/env python3
-"""Генерация диаграмм для статьи: lifecycle, track timeline, consensus."""
+"""Диаграммы v2 для статьи: чистые, без наложений, с подписями."""
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-import os
+import numpy as np
+import os, subprocess, tempfile, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'assets')
-os.makedirs(OUT, exist_ok=True)
+DATA = os.path.join(HERE, '..', 'data')
+SR = 16000
+NFFT = 1024
+HOP = 256
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
-    'font.sans-serif': ['Helvetica Neue', 'Arial', 'SF Pro Text', 'DejaVu Sans'],
+    'font.sans-serif': ['Arial', 'DejaVu Sans'],
     'text.color': '#dbe7f4',
-    'axes.edgecolor': '#23374f',
 })
 
 BG = '#0d1522'
-PANEL = '#131e30'
+PANEL = '#141f33'
 BORDER = '#2b405e'
 ACCENT = '#2ee6a8'
-YANDEX_RED = '#fc3f1d'
+RED = '#ff8a70'
+GOLD = '#ffd166'
+BLUE = '#8ab8ff'
 DIM = '#9db8d4'
 ARROW = '#5b7ba0'
 
@@ -31,151 +36,173 @@ def rounded_box(ax, x, y, w, h, text, fc=PANEL, ec=BORDER, fs=11, tc=None, lw=1.
     ax.add_patch(box)
     ax.text(x + w/2, y + h/2, text, ha='center', va='center', fontsize=fs,
             color=tc or '#dbe7f4', zorder=3,
-            fontweight='bold' if bold else 'normal', linespacing=1.45)
+            fontweight='bold' if bold else 'normal', linespacing=1.5)
 
-def arrow(ax, x1, y1, x2, y2, color=ARROW, lw=1.6, style='-|>', ms=16, conn=None):
-    a = FancyArrowPatch((x1, y1), (x2, y2), arrowstyle=style, mutation_scale=ms,
+def arrow(ax, x1, y1, x2, y2, color=ARROW, lw=1.6, conn=None, ms=15):
+    a = FancyArrowPatch((x1, y1), (x2, y2), arrowstyle='-|>', mutation_scale=ms,
                         color=color, lw=lw, zorder=1, connectionstyle=conn or 'arc3,rad=0')
     ax.add_patch(a)
 
 # ============ 1. LIFECYCLE ============
-fig, ax = plt.subplots(figsize=(13.4, 7.2), dpi=200)
+fig, ax = plt.subplots(figsize=(12.6, 5.6), dpi=200)
 fig.patch.set_facecolor(BG); ax.set_facecolor(BG)
-ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis('off')
+ax.set_xlim(0, 12); ax.set_ylim(0, 6.6); ax.axis('off')
 
-ax.text(5, 9.55, 'Жизненный цикл сессии Yandex SmartCaptcha', ha='center',
-        fontsize=16, fontweight='bold', color='#eef5fd')
+ax.text(6, 6.25, 'Жизненный цикл сессии', ha='center', fontsize=15,
+        fontweight='bold', color='#eef5fd')
 
-# колонки
-ax.text(1.55, 8.9, 'браузер', ha='center', fontsize=11, color=DIM, style='italic')
-ax.text(5.0, 8.9, 'backend-iframe', ha='center', fontsize=11, color=DIM, style='italic')
-ax.text(8.45, 8.9, 'сервер Яндекса', ha='center', fontsize=11, color=DIM, style='italic')
+# сетка: 3 колонки x 3 строки, никаких длинных стрелок
+rows_y = [4.35, 2.55, 0.75]
+ax.text(2.0, 5.75, 'БРАУЗЕР', ha='center', fontsize=10.5, color=DIM)
+ax.text(6.0, 5.75, 'BACKEND-IFRAME', ha='center', fontsize=10.5, color=DIM)
+ax.text(10.0, 5.75, 'СЕРВЕР', ha='center', fontsize=10.5, color=DIM)
+# вертикальные разделители колонок (тонкие)
+for x in (3.95, 7.95):
+    ax.plot([x, x], [0.45, 5.55], color='#1c2c44', lw=1, zorder=0)
 
-# строка 1: загрузка + первый check + pow
-rounded_box(ax, 0.3, 7.5, 2.5, 0.95, 'загрузка страницы\n(captcha.js)', fs=10.5)
-rounded_box(ax, 3.75, 7.5, 2.5, 0.95, 'POST /check\n(sitekey)', fs=10.5, ec=ACCENT)
-rounded_box(ax, 7.2, 7.5, 2.5, 0.95, 'конфиг + PoW-задание\nprefix, complexity=10', fs=10.5)
-arrow(ax, 2.85, 7.97, 3.7, 7.97)
-arrow(ax, 6.3, 7.97, 7.15, 7.97)
+# row 1
+rounded_box(ax, 0.6, rows_y[0], 2.8, 1.05, 'загрузка страницы\ncaptcha.js', fs=11)
+rounded_box(ax, 4.6, rows_y[0], 2.8, 1.05, 'POST /check\n(sitekey)', fs=11, ec=ACCENT)
+rounded_box(ax, 8.6, rows_y[0], 2.8, 1.05, 'конфиг + PoW-задание\nsha256, сложность 10', fs=11)
+arrow(ax, 3.45, rows_y[0]+0.52, 4.55, rows_y[0]+0.52)
+arrow(ax, 7.45, rows_y[0]+0.52, 8.55, rows_y[0]+0.52)
 
-# строка 2: worker
-rounded_box(ax, 3.75, 5.95, 2.5, 0.95, 'Web Worker ищет nonce\nsha256, ~1/1024', fs=10.5, fc='#16233a')
-arrow(ax, 5.0, 7.45, 5.0, 6.95, style='-|>')
+# row 2
+rounded_box(ax, 0.6, rows_y[1], 2.8, 1.05, 'клик «Я не робот»\nи решение задания', fs=11, bold=True)
+rounded_box(ax, 4.6, rows_y[1], 2.8, 1.05, 'POST /check\nPoW, фингерпринт,\nповедение', fs=10.5, ec=ACCENT)
+rounded_box(ax, 8.6, rows_y[1], 2.8, 1.05, 'проверка →\nok, или задание', fs=11)
+arrow(ax, 3.45, rows_y[1]+0.52, 4.55, rows_y[1]+0.52)
+arrow(ax, 7.45, rows_y[1]+0.52, 8.55, rows_y[1]+0.52)
 
-# строка 3: клик
-rounded_box(ax, 0.3, 4.4, 2.5, 0.95, 'клик «Я не робот»', fs=10.5, bold=True)
-rounded_box(ax, 3.75, 4.4, 2.5, 0.95, 'POST /check\npow+picasso+rdata+tdata', fs=10.5, ec=ACCENT)
-arrow(ax, 2.85, 4.87, 3.7, 4.87)
-arrow(ax, 5.0, 5.9, 5.0, 5.4, conn='arc3,rad=0.0')
+# row 3
+rounded_box(ax, 0.6, rows_y[2], 2.8, 1.05, 'токен в форму\n(5 минут, одноразовый)', fs=10.5, tc=ACCENT, ec=ACCENT)
+rounded_box(ax, 4.6, rows_y[2], 2.8, 1.05, 'ответ уходит как rep\n(например, 4 цифры)', fs=10.5, ec=ACCENT)
+rounded_box(ax, 8.6, rows_y[2], 2.8, 1.05, 'ok → токен spravka\nнет → новый ключ', fs=10.5)
+arrow(ax, 3.45, rows_y[2]+0.52, 4.55, rows_y[2]+0.52)
+arrow(ax, 7.45, rows_y[2]+0.52, 8.55, rows_y[2]+0.52)
 
-# строка 4: решение сервера
-rounded_box(ax, 7.2, 4.4, 2.5, 0.95, 'ok? → токен spravka\nнет → задание', fs=10.5,
-            tc=None)
-arrow(ax, 6.3, 4.87, 7.15, 4.87)
+# вертикальные стрелки между строками (только в колонках браузера и сервера)
+arrow(ax, 2.0, rows_y[0]-0.05, 2.0, rows_y[1]+1.1, ms=13)
+arrow(ax, 10.0, rows_y[0]-0.05, 10.0, rows_y[1]+1.1, ms=13)
+arrow(ax, 10.0, rows_y[1]-0.05, 10.0, rows_y[2]+1.1, ms=13)
 
-# ветка аудио
-rounded_box(ax, 0.3, 2.85, 2.5, 0.95, 'переключение\nна звук', fs=10.5)
-arrow(ax, 1.55, 4.35, 1.55, 3.85)
-rounded_box(ax, 3.75, 2.85, 2.5, 0.95, 'React fiber:\nresources.voiceSrc', fs=10.5, ec=YANDEX_RED, tc='#ffb4a4')
-arrow(ax, 2.85, 3.32, 3.7, 3.32)
-rounded_box(ax, 7.2, 2.85, 2.5, 0.95, '302 → voice?key=...\nTTL 1–2 минуты', fs=10.5)
-arrow(ax, 6.3, 3.32, 7.15, 3.32)
-
-# решение капчи
-rounded_box(ax, 0.3, 1.3, 2.5, 0.95, 'Vosk + Whisper\n+ ensemble', fs=10.5, ec=ACCENT, tc=ACCENT, bold=True)
-rounded_box(ax, 3.75, 1.3, 2.5, 0.95, 'POST /check\nrep=4 цифры', fs=10.5, ec=ACCENT)
-arrow(ax, 2.85, 1.77, 3.7, 1.77)
-arrow(ax, 1.55, 2.8, 1.55, 2.3)
-rounded_box(ax, 7.2, 1.3, 2.5, 0.95, 'ok → spravka\nнет → новый ключ', fs=10.5)
-arrow(ax, 6.3, 1.77, 7.15, 1.77)
-
-# финал
-rounded_box(ax, 3.4, 0.15, 3.2, 0.7, 'токен в hidden-поле → /validate (5 мин, одноразовый)', fs=10, fc='#16233a')
-arrow(ax, 8.45, 1.25, 6.65, 0.62, conn='arc3,rad=-0.25')
-
-fig.savefig(os.path.join(OUT, 'diagram-lifecycle.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.25)
+fig.savefig(os.path.join(OUT, 'diagram-lifecycle.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.22)
 plt.close(fig)
 
-# ============ 2. TRACK TIMELINE ============
-fig, ax = plt.subplots(figsize=(13.4, 4.4), dpi=200)
+# ============ 2. TRACK TIMELIME ============
+fig, ax = plt.subplots(figsize=(12.6, 3.6), dpi=200)
 fig.patch.set_facecolor(BG); ax.set_facecolor(BG)
-ax.set_xlim(0, 11.5); ax.set_ylim(0, 5); ax.axis('off')
+ax.set_xlim(0, 12.4); ax.set_ylim(0, 4.2); ax.axis('off')
 
-ax.text(5.75, 4.55, 'Структура аудиотрека (11 секунд, 8 kHz mono MP3)', ha='center',
-        fontsize=15, fontweight='bold', color='#eef5fd')
+y, h = 1.9, 1.0
+# сегменты трека
+seg1 = FancyBboxPatch((0.5, y), 3.6, h, boxstyle='round,pad=0.01,rounding_size=0.02',
+                      fc='#1b2c46', ec=BORDER, lw=1.4, zorder=2)
+seg2 = FancyBboxPatch((4.25, y), 6.4, h, boxstyle='round,pad=0.01,rounding_size=0.02',
+                      fc='#22364e', ec=BORDER, lw=1.4, zorder=2)
+seg3 = FancyBboxPatch((10.8, y), 1.1, h, boxstyle='round,pad=0.01,rounding_size=0.02',
+                      fc='#1b2c46', ec=BORDER, lw=1.4, zorder=2)
+for s in (seg1, seg2, seg3): ax.add_patch(s)
 
-# полоса трека
-y, h = 2.3, 0.85
-segments = [
-    (0.4, 4.1, '#1b2c46', 'интро\n(статично у всех)'),
-    (4.5, 5.7, '#23374f', 'четыре цифры\n(вариативная часть, вся защита здесь)'),
-    (10.2, 0.8, '#1b2c46', 'бип'),
-]
-for x, w, c, t in segments:
-    box = FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.01,rounding_size=0.02',
-                         fc=c, ec=BORDER, lw=1.4, zorder=2)
-    ax.add_patch(box)
-    ax.text(x + w/2, y + h/2, t, ha='center', va='center', fontsize=10.5, color='#dbe7f4', zorder=3)
+ax.text(2.3, y+h+0.62, 'интро — статично у всех', ha='center', fontsize=11.5, color=DIM)
+ax.text(7.45, y+h+0.62, 'четыре цифры — здесь вся защита', ha='center', fontsize=11.5,
+        color='#dbe7f4', fontweight='bold')
+ax.text(11.35, y+h+0.62, 'бип', ha='center', fontsize=11.5, color=DIM)
 
-# бипы на интро
-for bx in (1.64, 2.64, 3.64):
-    ax.plot([bx, bx], [y, y+h], color=ACCENT, lw=2.2, zorder=4)
-    ax.text(bx, y+h+0.14, f'{bx:.2f}s', ha='center', fontsize=9.5, color=ACCENT)
-ax.text(10.6, y+h+0.14, '1000Hz', ha='center', fontsize=9.5, color=ACCENT)
-ax.text(2.64, y-0.28, 'бипы 995/995/1005 Гц', ha='center', fontsize=10, color=DIM)
+# бипы-риски на интро
+for bx, lbl in ((1.3, '995 Гц'), (2.3, '995 Гц'), (3.3, '1005 Гц')):
+    ax.plot([bx, bx], [y+0.08, y+h-0.08], color=ACCENT, lw=2.4, zorder=4)
+    ax.text(bx, y-0.26, lbl, ha='center', fontsize=9.5, color=ACCENT)
 
-# цифры
-for i, cx in enumerate((5.15, 6.5, 7.85, 9.2), 1):
-    ax.text(cx, y+h/2, f'цифра{i}', ha='center', va='center', fontsize=11,
-            color='#ffb4a4', fontweight='bold', zorder=5)
+# цифры внутри второго сегмента
+for i, cx in enumerate((5.0, 6.6, 8.2, 9.8), 1):
+    ax.text(cx, y+h/2, f'{i}', ha='center', va='center', fontsize=15,
+            color=RED, fontweight='bold', zorder=5)
+ax.text(7.45, y-0.26, 'слоты 1–4, каждая искажена по-своему', ha='center', fontsize=9.5, color=DIM)
 
-# шкала времени
-ax.annotate('', xy=(11.1, 1.55), xytext=(0.4, 1.55), arrowprops=dict(arrowstyle='-|>', color=ARROW, lw=1.4))
-for t in (0, 4.5, 11):
-    ax.plot([0.4+t*(10.7/11)]*2, [1.48, 1.62], color=ARROW, lw=1.4)
-    ax.text(0.4+t*(10.7/11), 1.18, f'{t}s', ha='center', fontsize=10, color=DIM)
+# шкала
+ax.plot([0.5, 11.9], [y-0.75, y-0.75], color='#3a5273', lw=1.2)
+for t, x in ((0, 0.5), (4.5, 4.25), (11, 11.9)):
+    ax.plot([x, x], [y-0.83, y-0.67], color='#3a5273', lw=1.2)
+    ax.text(x, y-1.12, f'{t} с', ha='center', fontsize=10, color=DIM)
 
-fig.savefig(os.path.join(OUT, 'diagram-track.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.25)
+fig.savefig(os.path.join(OUT, 'diagram-track.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.22)
 plt.close(fig)
 
 # ============ 3. CONSENSUS ============
-fig, ax = plt.subplots(figsize=(13.4, 6.4), dpi=200)
+fig, ax = plt.subplots(figsize=(12.6, 5.2), dpi=200)
 fig.patch.set_facecolor(BG); ax.set_facecolor(BG)
-ax.set_xlim(0, 12); ax.set_ylim(0, 10); ax.axis('off')
+ax.set_xlim(0, 12); ax.set_ylim(0, 6.6); ax.axis('off')
 
-ax.text(6, 9.4, 'Консенсус по слоту: три движка, один приоритет', ha='center',
-        fontsize=16, fontweight='bold', color='#eef5fd')
+ax.text(6, 6.2, 'Кто решает слот: каскад с приоритетом', ha='center', fontsize=15,
+        fontweight='bold', color='#eef5fd')
 
-rounded_box(ax, 4.6, 7.6, 2.8, 1.0, 'слот трека\n(четыре временных окна)', fs=11.5, bold=True)
-
-engines = [
-    (0.5, 'Vosk small-ru', 'грамматика 10 цифр\nconf ≥ 0.9, якорь слота', ACCENT),
-    (4.6, 'Whisper large-v3-turbo', 'всё речевое окно, +8 дБ\nгейт: ровно 4–6 цифр', '#ffd166'),
-    (8.7, 'Ensemble', 'спектр (513 FFT) +\nMFCC(13) + DTW шаблоны', '#8ab8ff'),
+# вертикальный каскад: вопрос → да/нет
+steps = [
+    (4.85, 'Vosk: слово с conf ≥ 0.9 попало в своё окно?', ACCENT, 'да → этот слот решён Vosk'),
+    (2.95, 'Whisper: на всём окне распарсилось 4–6 цифр?', GOLD, 'да → этот слот решён Whisper'),
+    (1.05, 'Ensemble: спектр + MFCC/DTW выбирают ближайший шаблон', BLUE, 'слот решён Ensemble'),
 ]
-for x, title, body, c in engines:
-    box = FancyBboxPatch((x, 5.0), 2.8, 1.7, boxstyle='round,pad=0.014,rounding_size=0.02',
-                         fc='#131e30', ec=c, lw=1.8, zorder=2)
-    ax.add_patch(box)
-    ax.text(x+1.4, 6.28, title, ha='center', fontsize=11.5, color=c, fontweight='bold', zorder=3)
-    ax.text(x+1.4, 5.6, body, ha='center', va='center', fontsize=9.8, color='#c6d6e8', zorder=3)
-    arrow(ax, 6.0, 7.55, x+1.4, 6.75, conn='arc3,rad=0.12' if x != 4.6 else 'arc3,rad=0')
+for i, (yy, q, c, yes) in enumerate(steps):
+    rounded_box(ax, 3.1, yy, 5.8, 0.95, q, fs=11.5, ec=c, tc=c, bold=(i == 0))
+    # "да" вправо
+    ax.text(9.15, yy+0.62, 'да', fontsize=10.5, color=c, fontweight='bold')
+    ax.text(9.15, yy+0.28, yes.split('→ ')[1] if '→ ' in yes else yes, fontsize=10, color='#dbe7f4')
+    if i < 2:
+        ax.text(5.95, yy-0.32, 'нет', fontsize=10.5, color=DIM)
+        arrow(ax, 6.0, yy-0.05, 6.0, steps[i+1][0]+1.0, ms=13)
 
-verdicts = [
-    (0.5, 'попал в окно\n→ слот решён', ACCENT),
-    (4.6, '4–6 цифр\n→ слот решён', '#ffd166'),
-    (8.7, 'если оба молчат\n→ слот решён', '#8ab8ff'),
-]
-for x, t, c in verdicts:
-    rounded_box(ax, x, 3.4, 2.8, 0.9, t, fs=10, ec=c, tc=c)
-    arrow(ax, x+1.4, 4.95, x+1.4, 4.35)
-
-rounded_box(ax, 2.6, 1.5, 6.8, 1.0, 'приоритет:  Vosk-якорь  >  Whisper  >  Ensemble',
-            fs=13, fc='#16233a', ec=ACCENT, tc=ACCENT, bold=True)
-for x in (1.9, 6.0, 10.1):
-    arrow(ax, x, 3.35, 6.0, 2.55, conn='arc3,rad=0.15', color=ARROW)
-
-fig.savefig(os.path.join(OUT, 'diagram-consensus.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.25)
+fig.savefig(os.path.join(OUT, 'diagram-consensus.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.22)
 plt.close(fig)
 
-print('done:', os.listdir(OUT))
+# ============ 4. Зум спектрограммы с разметкой ============
+def load_spec(path, ss, to):
+    p = subprocess.run(['ffmpeg','-y','-loglevel','error','-i',path,'-ss',str(ss),'-to',str(to),
+                        '-ar',str(SR),'-ac','1','-f','f32le','pipe:1'], capture_output=True, check=True)
+    x = np.frombuffer(p.stdout, dtype=np.float32)
+    w = np.hanning(NFFT)
+    idx = range(0, max(1, len(x)-NFFT), HOP)
+    fr = np.array([x[i:i+NFFT]*w for i in idx])
+    S = 20*np.log10(np.abs(np.fft.rfft(fr, axis=1)) + 1e-6)
+    return S.T  # (freq, time)
+
+def plot_spec(ax, S, vmin=-95, vmax=-15):
+    im = ax.imshow(S, origin='lower', aspect='auto', cmap='magma',
+                   extent=[0, S.shape[1]*HOP/SR, 0, SR/2/1000], vmin=vmin, vmax=vmax)
+    ax.set_xlabel('время, с', fontsize=11, color=DIM)
+    ax.set_ylabel('частота, кГц', fontsize=11, color=DIM)
+    ax.tick_params(colors=DIM, labelsize=10)
+    for sp in ax.spines.values(): sp.set_color(BORDER)
+    return im
+
+src15 = os.path.join(DATA, 's2-voice15.mp3')
+# полный трек
+S_full = load_spec(src15, 0, 11.5)
+fig, ax = plt.subplots(figsize=(12.6, 4.2), dpi=200)
+fig.patch.set_facecolor(BG)
+plot_spec(ax, S_full)
+# разметка позиций
+for t, lbl, c in ((1.64, 'бип', ACCENT), (2.64, 'бип', ACCENT), (3.64, 'бип', ACCENT)):
+    ax.axvline(t, color=c, lw=1.4, ls='--', alpha=0.85)
+slots = [(4.85, 5.8), (5.4, 7.0), (7.2, 8.7), (8.6, 10.1)]
+for i, (a, b) in enumerate(slots, 1):
+    ax.axvspan(a, b, color=RED, alpha=0.10)
+    ax.text((a+b)/2, 7.55, f'{i}', ha='center', fontsize=13, color=RED, fontweight='bold')
+ax.text(2.64, 7.55, 'интро', ha='center', fontsize=11, color=ACCENT)
+fig.tight_layout()
+fig.savefig(os.path.join(OUT, 'spec-annotated.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.2)
+plt.close(fig)
+
+# зум на слоты 3-4 (7.0-10.4 c) — видно дробление
+S_zoom = load_spec(src15, 7.0, 10.4)
+fig, ax = plt.subplots(figsize=(12.6, 4.6), dpi=200)
+fig.patch.set_facecolor(BG)
+plot_spec(ax, S_zoom)
+for a, lbl in ((7.2, 'слот 3'), (8.6, 'слот 4')):
+    ax.axvline(a, color=ACCENT, lw=1.5, ls='--')
+    ax.text(a+0.05, 7.4, lbl, fontsize=11, color=ACCENT, fontweight='bold')
+fig.tight_layout()
+fig.savefig(os.path.join(OUT, 'spec-zoom-slots.png'), facecolor=BG, bbox_inches='tight', pad_inches=0.2)
+plt.close(fig)
+
+print('ok')

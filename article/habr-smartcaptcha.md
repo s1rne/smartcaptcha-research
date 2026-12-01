@@ -127,17 +127,13 @@ walk(fiber, 0);
 
 ![Структура аудиотрека: интро с бипами, вариативные цифры, финальный бип](https://raw.githubusercontent.com/s1rne/smartcaptcha-research/main/assets/diagram-track.png)
 
-Крупнее, чтобы было видно, с чем приходится работать распознавателю:
+Крупнее, чтобы было видно, с чем приходится работать распознавателю: весь трек с разметкой слотов и бипов:
 
-![Фрагмент спектрограммы с цифрами](https://raw.githubusercontent.com/s1rne/smartcaptcha-research/main/assets/s2-voice-spectrogram-zoom.png)
+![Спектрограмма эталонного трека: бипы, слоты цифр 1–4](https://raw.githubusercontent.com/s1rne/smartcaptcha-research/main/assets/spec-annotated.png)
 
-Искажения подобраны прицельно против распознавателей. Вот что происходит с Whisper:
+И зум на слоты 3–4, где видно, как одно слово дробится на несколько всплесков:
 
-![Спектрограмма с дроблением цифр на всплески](https://raw.githubusercontent.com/s1rne/smartcaptcha-research/main/assets/s2-v16-bursts-spectro.png)
-
-А вот трек после снятия шума, на нём видно, как одно слово дробится на несколько всплесков:
-
-![Спектрограмма после денойзинга](https://raw.githubusercontent.com/s1rne/smartcaptcha-research/main/assets/s2-v16-denoised-spectro.png)
+![Зум спектрограммы на слоты 3–4: дробление цифр](https://raw.githubusercontent.com/s1rne/smartcaptcha-research/main/assets/spec-zoom-slots.png)
 
 - цифры дробятся на слоговые всплески: burst-детектор насчитывает 4–10 сегментов вместо четырёх;
 - шумовая маска провоцирует зацикливание декодера: Whisper слышит `8 9 8 9 8 9 8 9`, хотя цифр четыре;
