@@ -1,5 +1,7 @@
 vendor-yandex-offline/   # JS-бандлы Яндекса для локального анализа, в git не идут
 
+vendor-yandex-offline/
+
 # Python
 __pycache__/
 *.pyc
