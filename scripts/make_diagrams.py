@@ -157,14 +157,15 @@ plt.close(fig)
 
 # ============ 4. Зум спектрограммы с разметкой ============
 def load_spec(path, ss, to):
-    p = subprocess.run(['ffmpeg','-y','-loglevel','error','-i',path,'-ss',str(ss),'-to',str(to),
+    p = subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',str(ss),'-i',path,'-t',str(to-ss),
                         '-ar',str(SR),'-ac','1','-f','f32le','pipe:1'], capture_output=True, check=True)
     x = np.frombuffer(p.stdout, dtype=np.float32)
     w = np.hanning(NFFT)
     idx = range(0, max(1, len(x)-NFFT), HOP)
     fr = np.array([x[i:i+NFFT]*w for i in idx])
     S = 20*np.log10(np.abs(np.fft.rfft(fr, axis=1)) + 1e-6)
-    return S.T  # (freq, time)
+    dur = len(x)/SR  # фактическая длительность декодированного куска
+    return S.T, dur  # (freq, time)
 
 def plot_spec(ax, S, vmin=-95, vmax=-15):
     im = ax.imshow(S, origin='lower', aspect='auto', cmap='magma',
@@ -177,13 +178,18 @@ def plot_spec(ax, S, vmin=-95, vmax=-15):
 
 src15 = os.path.join(DATA, 's2-voice15.mp3')
 # полный трек
-S_full = load_spec(src15, 0, 11.5)
+S_full, dur_full = load_spec(src15, 0, 11.5)
 fig, ax = plt.subplots(figsize=(12.6, 4.2), dpi=200)
 fig.patch.set_facecolor(BG)
-plot_spec(ax, S_full)
+im = ax.imshow(S_full, origin='lower', aspect='auto', cmap='magma',
+               extent=[0, dur_full, 0, SR/2/1000], vmin=-95, vmax=-15)
+ax.set_xlabel('время, с', fontsize=11, color=DIM)
+ax.set_ylabel('частота, кГц', fontsize=11, color=DIM)
+ax.tick_params(colors=DIM, labelsize=10)
+for sp in ax.spines.values(): sp.set_color(BORDER)
 # разметка позиций
-for t, lbl, c in ((1.64, 'бип', ACCENT), (2.64, 'бип', ACCENT), (3.64, 'бип', ACCENT)):
-    ax.axvline(t, color=c, lw=1.4, ls='--', alpha=0.85)
+for t in (1.64, 2.64, 3.64):
+    ax.axvline(t, color=ACCENT, lw=1.4, ls='--', alpha=0.85)
 slots = [(4.85, 5.8), (5.4, 7.0), (7.2, 8.7), (8.6, 10.1)]
 for i, (a, b) in enumerate(slots, 1):
     ax.axvspan(a, b, color=RED, alpha=0.10)
@@ -194,10 +200,15 @@ fig.savefig(os.path.join(OUT, 'spec-annotated.png'), facecolor=BG, bbox_inches='
 plt.close(fig)
 
 # зум на слоты 3-4 (7.0-10.4 c) — видно дробление
-S_zoom = load_spec(src15, 7.0, 10.4)
+S_zoom, dur_zoom = load_spec(src15, 7.0, 10.4)
 fig, ax = plt.subplots(figsize=(12.6, 4.6), dpi=200)
 fig.patch.set_facecolor(BG)
-plot_spec(ax, S_zoom)
+im = ax.imshow(S_zoom, origin='lower', aspect='auto', cmap='magma',
+               extent=[7.0, 7.0+dur_zoom, 0, SR/2/1000], vmin=-95, vmax=-15)
+ax.set_xlabel('время, с', fontsize=11, color=DIM)
+ax.set_ylabel('частота, кГц', fontsize=11, color=DIM)
+ax.tick_params(colors=DIM, labelsize=10)
+for sp in ax.spines.values(): sp.set_color(BORDER)
 for a, lbl in ((7.2, 'слот 3'), (8.6, 'слот 4')):
     ax.axvline(a, color=ACCENT, lw=1.5, ls='--')
     ax.text(a+0.05, 7.4, lbl, fontsize=11, color=ACCENT, fontweight='bold')
