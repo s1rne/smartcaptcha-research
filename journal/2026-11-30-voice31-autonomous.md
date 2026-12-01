@@ -5,7 +5,7 @@
 - Новый челлендж после switch-to-audio: ключ `00ZVwOLsF2SLQ4RdwgRWUe8P23aac801`.
 - Трек скачан как `data/s2-voice31.mp3` (47 877 байт, 8 kHz mono MP3).
 - Консенсус `solve_voice_final.py` → **8264**: whisper(8) / whisper(2) / vosk «шесть» conf≈1.0 / whisper(4). Whisper raw: «восемь два шесть четыре пять» (5 токенов, гейт 4–6 пропустил; лишняя «пять» в хвосте тихая).
-- Ответ введён через React-рецепт (valueTracker + prototype setter + beforeinput/input + pointerdown/up на «Отправить») → `/check` → **status: ok + spravka** (`t=1796075803; i=89.179.244.0; D=...`).
+- Ответ введён через React-рецепт (valueTracker + prototype setter + beforeinput/input + pointerdown/up на «Отправить») → `/check` → **status: ok + spravka** (`t=1796075803; i=<ip>; D=...`).
 - Файл: `data/s2-check126-8264-resp.json`. **Счёт автономных серверно-подтверждённых решений: 3/3 (5745, 9253, 8264).**
 
 ## Наблюдения после успеха (не изученные ранее углы)
