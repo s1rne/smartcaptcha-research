@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Модели ASR не тащим (качаются отдельно, см. README раздел Models)
+*.bin
+*.tflite
+
+# macOS
+.DS_Store
+
+# Крупные сырые дампы сети (можно восстановить CDP-сессией)
+data/raw-*.har
+data/raw-*.jsonl
+
+# Временные файлы
+*.tmp
+tmp/

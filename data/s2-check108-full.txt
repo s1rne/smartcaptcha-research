@@ -1,0 +1,28 @@
+#1403 [POST] https://captcha-api.yandex.ru/check?host=captcha-api.yandex.ru&sitekey=FEXfAbHQsToo97VidNVk3j4dC74nGW1DgdxjtNB9&href=https%3A%2F%2Fcaptcha-api.yandex.ru%2Fdemo
+
+  General
+    status:    [200] OK
+    duration:  205ms
+    type:      fetch
+    mimeType:  application/json
+
+  Request headers
+    sec-ch-ua-platform: "macOS"
+    referer: https://captcha-api.yandex.ru/backend.ff5afafffccba0db.html?sitekey=FEXfAbHQsToo97VidNVk3j4dC74nGW1DgdxjtNB9&theme=light&hl=ru&host=captcha-api.yandex.ru&href=https%3A%2F%2Fcaptcha-api.yandex.ru%2Fdemo&test=false&webview=false&hideChallengeContainer=false
+    user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+    sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"
+    content-type: text/plain;charset=UTF-8
+    sec-ch-ua-mobile: ?0
+
+  Response headers
+    cache-control: private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+    x-server-trace-id: 20e733af228b60bc:2b0ef833a7a043c8:0c4a33c1a3c84537:1
+    access-control-allow-credentials: true
+    x-yandex-captcha: captcha
+    access-control-allow-origin: https://captcha-api.yandex.ru
+    content-length: 736
+    date: Mon, 30 Nov 2026 14:51:12 GMT
+    content-type: application/json
+
+Call browser_network_request with part="request-body" to read the request body.
+Call browser_network_request with part="response-body" to read the response body.

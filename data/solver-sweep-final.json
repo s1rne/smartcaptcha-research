@@ -1,0 +1,291 @@
+{
+ "s2-voice-challenge.mp3": {
+  "digits": "3812",
+  "whisper_trusted": true,
+  "whisper_raw": "три восемь один два шесть",
+  "sources": [
+   "whisper",
+   "vosk",
+   "whisper",
+   "whisper"
+  ]
+ },
+ "s2-voice-intro.mp3": {
+  "error": "Expecting value: line 1 column 1 (char 0)"
+ },
+ "s2-voice10.mp3": {
+  "digits": "8897",
+  "whisper_trusted": false,
+  "whisper_raw": "си си си си си си си си си си си си си",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "vosk",
+   "ensemble"
+  ]
+ },
+ "s2-voice11.mp3": {
+  "digits": "8898",
+  "whisper_trusted": false,
+  "whisper_raw": "шесть семь",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "ensemble",
+   "ensemble"
+  ]
+ },
+ "s2-voice12.mp3": {
+  "digits": "5745",
+  "whisper_trusted": true,
+  "whisper_raw": "пять семь четыре пять",
+  "sources": [
+   "whisper",
+   "whisper",
+   "vosk",
+   "vosk"
+  ]
+ },
+ "s2-voice15.mp3": {
+  "digits": "5745",
+  "whisper_trusted": true,
+  "whisper_raw": "пять семь четыре пять",
+  "sources": [
+   "whisper",
+   "whisper",
+   "vosk",
+   "vosk"
+  ]
+ },
+ "s2-voice16.mp3": {
+  "digits": "4858",
+  "whisper_trusted": false,
+  "whisper_raw": "девять",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "vosk",
+   "ensemble"
+  ]
+ },
+ "s2-voice17.mp3": {
+  "digits": "6062",
+  "whisper_trusted": true,
+  "whisper_raw": "шесть два шесть два шесть",
+  "sources": [
+   "whisper",
+   "vosk",
+   "whisper",
+   "vosk"
+  ]
+ },
+ "s2-voice18.mp3": {
+  "digits": "8558",
+  "whisper_trusted": false,
+  "whisper_raw": "*outro*",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "vosk",
+   "ensemble"
+  ]
+ },
+ "s2-voice19.mp3": {
+  "digits": "4569",
+  "whisper_trusted": true,
+  "whisper_raw": "четыре пять шесть девять",
+  "sources": [
+   "whisper",
+   "whisper",
+   "whisper",
+   "whisper"
+  ]
+ },
+ "s2-voice2.mp3": {
+  "digits": "3567",
+  "whisper_trusted": true,
+  "whisper_raw": "три пять шесть семь восемь девять",
+  "sources": [
+   "whisper",
+   "whisper",
+   "whisper",
+   "whisper"
+  ]
+ },
+ "s2-voice20.mp3": {
+  "digits": "7412",
+  "whisper_trusted": false,
+  "whisper_raw": "и",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "vosk",
+   "ensemble"
+  ]
+ },
+ "s2-voice21.mp3": {
+  "digits": "8976",
+  "whisper_trusted": true,
+  "whisper_raw": "восемь девять семь шесть",
+  "sources": [
+   "whisper",
+   "whisper",
+   "vosk",
+   "vosk"
+  ]
+ },
+ "s2-voice22.mp3": {
+  "digits": "9759",
+  "whisper_trusted": false,
+  "whisper_raw": ".",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "ensemble",
+   "ensemble"
+  ]
+ },
+ "s2-voice23.mp3": {
+  "digits": "6689",
+  "whisper_trusted": false,
+  "whisper_raw": "шесть семь пять семь семь четыре семь семь",
+  "sources": [
+   "vosk",
+   "vosk",
+   "ensemble",
+   "ensemble"
+  ]
+ },
+ "s2-voice24.mp3": {
+  "digits": "2215",
+  "whisper_trusted": false,
+  "whisper_raw": "Субтитры создавал DimaTorzok",
+  "sources": [
+   "vosk",
+   "vosk",
+   "ensemble",
+   "vosk"
+  ]
+ },
+ "s2-voice25.mp3": {
+  "digits": "8438",
+  "whisper_trusted": false,
+  "whisper_raw": "а влэть три три шесть",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "vosk",
+   "ensemble"
+  ]
+ },
+ "s2-voice26.mp3": {
+  "digits": "9253",
+  "whisper_trusted": false,
+  "whisper_raw": "девять",
+  "sources": [
+   "ensemble",
+   "vosk",
+   "vosk",
+   "vosk"
+  ]
+ },
+ "s2-voice3.mp3": {
+  "digits": "2219",
+  "whisper_trusted": false,
+  "whisper_raw": "Слава",
+  "sources": [
+   "vosk",
+   "vosk",
+   "ensemble",
+   "vosk"
+  ]
+ },
+ "s2-voice4.mp3": {
+  "digits": "7681",
+  "whisper_trusted": false,
+  "whisper_raw": "семь восемь девять",
+  "sources": [
+   "vosk",
+   "vosk",
+   "vosk",
+   "ensemble"
+  ]
+ },
+ "s2-voice5.mp3": {
+  "digits": "1198",
+  "whisper_trusted": false,
+  "whisper_raw": "11 11 9 8",
+  "sources": [
+   "vosk",
+   "vosk",
+   "ensemble",
+   "vosk"
+  ]
+ },
+ "s2-voice6.mp3": {
+  "digits": "1588",
+  "whisper_trusted": true,
+  "whisper_raw": "один пять восемь девять",
+  "sources": [
+   "whisper",
+   "whisper",
+   "whisper",
+   "vosk"
+  ]
+ },
+ "s2-voice7.mp3": {
+  "digits": "8288",
+  "whisper_trusted": false,
+  "whisper_raw": "три три четыре пять шесть восемь девять",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "ensemble",
+   "ensemble"
+  ]
+ },
+ "s2-voice8.mp3": {
+  "digits": "5678",
+  "whisper_trusted": true,
+  "whisper_raw": "пять шесть семь восемь девять",
+  "sources": [
+   "whisper",
+   "whisper",
+   "whisper",
+   "whisper"
+  ]
+ },
+ "s2-voice9.mp3": {
+  "digits": "2487",
+  "whisper_trusted": false,
+  "whisper_raw": "три семь восемь",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "ensemble",
+   "vosk"
+  ]
+ },
+ "s2-audio-v16.mp3": {
+  "digits": "5887",
+  "whisper_trusted": false,
+  "whisper_raw": "один девять восемь девять восемь девять восемь девять восемь",
+  "sources": [
+   "ensemble",
+   "ensemble",
+   "vosk",
+   "ensemble"
+  ]
+ },
+ "s2-audio-solved-5745.mp3": {
+  "digits": "5745",
+  "whisper_trusted": true,
+  "whisper_raw": "пять семь четыре пять",
+  "sources": [
+   "whisper",
+   "whisper",
+   "vosk",
+   "vosk"
+  ]
+ }
+}
