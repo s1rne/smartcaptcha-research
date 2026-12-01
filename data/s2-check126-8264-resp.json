@@ -1,1 +1,6 @@
-{"status":"ok","spravka":"dD0xNzk2MDc1ODAzO2k9ODkuMTc5LjI0NC4wO0Q9NDdGRTc1MDZDNDREREU3Q0E4ODlFMTE2NTUyRERFM0Q2Mzg2MTRDQUZEQ0FFNzgxNUQ1OTU3M0FGOUEzMTJD","note":"voice31 00ZVwOLsF2SLQ4RdwgRWUe8P23aac801, autonomous consensus 8264"}
+{
+ "status": "ok",
+ "note": "voice31 00ZVwOLsF2SLQ4RdwgRWUe8P23aac801, autonomous consensus 8264",
+ "spravka_note": "сокращено для публикации: IP, блок D и контрольный хеш заменены (см. статью)",
+ "spravka_decoded": "t=1796075803;i=<ip>;D=<64B>"
+}
