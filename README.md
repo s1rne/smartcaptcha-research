@@ -53,3 +53,10 @@ python3 scripts/solve_voice_final.py data/s2-voice15.mp3
   spectral+MFCC/DTW ensemble.
 
 Подробности: `article/habr-smartcaptcha.md` и `journal/`.
+
+## Лицензия
+
+CC BY-NC-SA 4.0 — см. [LICENSE](LICENSE). Код и материалы исследования — свободны для
+изучения и некоммерческого использования с указанием авторства. Бандлы Yandex
+(`captcha.js`, `captchapgrd.js`, `backend*.html`, `advanced*.js`) в `data/` —
+собственность ООО «Яндекс», включены в неизменном виде для исследования (ст. 1274 ГК РФ).
